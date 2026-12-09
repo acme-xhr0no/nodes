@@ -1,0 +1,17 @@
+services:
+  cert-sync:
+    build: .
+    image: internal-certs-sync:latest
+    restart: unless-stopped
+    env_file: [.env]
+    volumes:
+      - certs-repo:/opt/internal-certs
+      # Decrypted PEMs consumed by Dokploy's Traefik (must live inside its
+      # dynamic-config mount; Traefik does not watch nested dirs).
+      - /etc/dokploy/traefik/dynamic/wildcard:/etc/ssl/internal
+      # Touched after each sync so Traefik reloads the file provider.
+      - /etc/dokploy/traefik/dynamic/wildcard-tls.yml:/touch/wildcard-tls.yml
+      - /etc/dokploy/certs-sync/keys:/etc/sops/age:ro
+      - /etc/dokploy/certs-sync/ssh:/root/.ssh:ro
+volumes:
+  certs-repo: {}

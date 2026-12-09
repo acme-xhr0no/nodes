@@ -1,0 +1,7 @@
+# Never commit deployment secrets.
+.env
+keys/
+ssh/
+known_hosts
+*.pem
+*.key
